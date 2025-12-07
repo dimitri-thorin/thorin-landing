@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thorin | Operational System of Record</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class', // Enable manual dark mode via class
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        // Radix UI Colors (Gray Scale)
+                        gray: {
+                            1: '#fcfcfc',
+                            2: '#f9f9f9',
+                            3: '#f0f0f0',
+                            4: '#e8e8e8',
+                            5: '#e0e0e0',
+                            6: '#d9d9d9',
+                            7: '#cecece',
+                            8: '#bbbbbb',
+                            9: '#8d8d8d',
+                            10: '#838383',
+                            11: '#646464',
+                            12: '#202020',
+                        },
+                        // Radix UI Colors (Gray Scale - Dark Mode)
+                        grayDark: {
+                            1: '#111111',
+                            2: '#191919',
+                            3: '#222222',
+                            4: '#2a2a2a',
+                            5: '#313131',
+                            6: '#3a3a3a',
+                            7: '#484848',
+                            8: '#606060',
+                            9: '#6e6e6e',
+                            10: '#7b7b7b',
+                            11: '#b4b4b4',
+                            12: '#eeeeee',
+                        },
+                        // Radix UI Colors (Red Scale for alerts)
+                        red: {
+                             1: '#fffcfc',
+                             2: '#fff7f7',
+                             3: '#ffefef',
+                             4: '#ffe5e5',
+                             5: '#fdd8d8',
+                             6: '#f9c6c6',
+                             7: '#f3aeaf',
+                             8: '#eb9091',
+                             9: '#e5484d', // Solid
+                             10: '#dc3e42',
+                             11: '#ce2c31', // Text
+                             12: '#641723',
+                        },
+                        // Radix UI Colors (Red Scale - Dark Mode)
+                        redDark: {
+                             1: '#151111',
+                             2: '#201314',
+                             3: '#3b1219',
+                             4: '#500f1c',
+                             5: '#611623',
+                             6: '#72232d',
+                             7: '#8c333a',
+                             8: '#b54548',
+                             9: '#e5484d', // Solid
+                             10: '#ec5d5e',
+                             11: '#ff9592', // Text
+                             12: '#ffd1d9',
+                        },
+                         // Radix UI Colors (Blue Scale)
+                        blue: {
+                            1: '#fbfdff',
+                            2: '#f5faff',
+                            3: '#edf6ff',
+                            4: '#e1f0ff',
+                            5: '#cee7fe',
+                            6: '#b7d9f8',
+                            7: '#96c7f2',
+                            8: '#5eb0ef',
+                            9: '#0091ff', // Solid
+                            10: '#0081f1',
+                            11: '#006adc',
+                            12: '#00254d',
+                        },
+                        // Radix UI Colors (Blue Scale - Dark Mode)
+                        blueDark: {
+                            1: '#0f1115',
+                            2: '#14171f',
+                            3: '#18202f',
+                            4: '#1a273e',
+                            5: '#1d304d',
+                            6: '#233d62',
+                            7: '#2c4f83',
+                            8: '#3969b2',
+                            9: '#0091ff', // Solid
+                            10: '#0588f0',
+                            11: '#399df5',
+                            12: '#cce2ff',
+                        },
+                        // Radix UI Colors (Grass Scale)
+                        grass: {
+                            1: '#fbfefb',
+                            2: '#f5fbf5',
+                            3: '#e9f6e9',
+                            4: '#daf1db',
+                            5: '#c9e8ca',
+                            6: '#b2ddb5',
+                            7: '#94ce9a',
+                            8: '#65ba75',
+                            9: '#46a758', // Solid
+                            10: '#3d9a50',
+                            11: '#297c3b',
+                            12: '#203c25',
+                        },
+                         // Radix UI Colors (Grass Scale - Dark Mode)
+                        grassDark: {
+                            1: '#0e1511',
+                            2: '#121b14',
+                            3: '#16251a',
+                            4: '#192d1f',
+                            5: '#1d3823',
+                            6: '#24452b',
+                            7: '#2d5836',
+                            8: '#3c7349',
+                            9: '#46a758', // Solid
+                            10: '#53b365',
+                            11: '#71d083',
+                            12: '#cdfacf',
+                        },
+                        black: '#202020', // Gray 12
+                        white: '#fcfcfc', // Gray 1
+                        'off-white': '#f9f9f9', // Gray 2
+                    },
+                    spacing: {
+                        '128': '32rem',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* DESIGN SYSTEM: SWISS / IBM STYLE
+           - Strict Grid
+           - 1px Borders
+           - High Contrast
+           - Monospace Data Labels 
+        */
+        :root {
+            --bg-page: #fcfcfc;
+            --bg-surface: #fcfcfc;
+            --bg-subtle: #f9f9f9;
+            --text-main: #202020;
+            --text-subtle: #646464;
+            --border-main: #202020;
+            --border-subtle: #e0e0e0;
+            --accent-solid: #e5484d;
+            --accent-text: #ce2c31;
+        }
+
+        .dark {
+            --bg-page: #111111;
+            --bg-surface: #191919;
+            --bg-subtle: #222222;
+            --text-main: #eeeeee;
+            --text-subtle: #b4b4b4;
+            --border-main: #eeeeee;
+            --border-subtle: #3a3a3a;
+            --accent-solid: #e5484d;
+            --accent-text: #ff9592;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        /* Grid Borders */
+        .border-b-black { border-bottom: 1px solid var(--border-main); }
+        .border-r-black { border-right: 1px solid var(--border-main); }
+        .border-t-black { border-top: 1px solid var(--border-main); }
+        .border-l-black { border-left: 1px solid var(--border-main); }
+        
+        /* General Border override for utility classes using border-black */
+        .border-black { border-color: var(--border-main) !important; }
+
+        /* Interactive Inversion (The "Zurich" Box effect) */
+        .hover-invert { transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+        .hover-invert:hover { background-color: var(--text-main); color: var(--bg-page); }
+        .hover-invert:hover .border-current { border-color: var(--bg-page); }
+        
+        /* Typography Utilities */
+        .text-huge { font-size: clamp(3rem, 6vw, 6rem); line-height: 0.9; letter-spacing: -0.04em; }
+        
+        /* Utilities */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Dark Mode overrides for specific utility classes used in markup */
+        .dark .bg-black { background-color: var(--text-main); color: var(--bg-page); }
+        .dark .bg-white { background-color: var(--bg-surface); }
+        .dark .bg-off-white { background-color: var(--bg-subtle); }
+        .dark .text-gray-11 { color: var(--text-subtle); }
+        .dark .text-gray-10 { color: var(--text-subtle); }
+        .dark .text-gray-9 { color: var(--text-subtle); }
+        .dark .text-gray-7 { color: #484848; }
+        .dark .text-red-11 { color: var(--accent-text); }
+        .dark .hover\:bg-black:hover { background-color: var(--text-main); color: var(--bg-page); }
+        .dark .hover\:text-white:hover { color: var(--bg-page); }
+        
+    </style>
+    <script>
+        // Check for saved user preference, if any, on load of the website
+        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        // Email Volume Animation
+        document.addEventListener('DOMContentLoaded', () => {
+            const canvas = document.getElementById('email-volume-canvas');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let particles = [];
+
+            function resize() {
+                width = canvas.width = canvas.offsetWidth;
+                height = canvas.height = canvas.offsetHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            class Particle {
+                constructor() {
+                    this.reset();
+                }
+
+                reset() {
+                    this.x = Math.random() * width;
+                    this.y = Math.random() * height;
+                    this.size = Math.random() * 3 + 1; // Size 1-4px
+                    this.speed = Math.random() * 1.5 + 0.5; // Faster speed: 0.5-2.0
+                    this.opacity = 0;
+                    this.life = 0;
+                    this.maxLife = Math.random() * 80 + 20; // Shorter life for more activity
+                    this.state = 'in'; // in, hold, out
+                    this.highlight = Math.random() < 0.03; // 3% chance to be a "tracked" email (blue)
+                }
+
+                update() {
+                    // Faster Fade in
+                    if (this.state === 'in') {
+                        this.opacity += 0.08;
+                        // Highlighted dots get a bit more opacity
+                        const maxOp = this.highlight ? 1.0 : 0.2;
+                        if (this.opacity >= maxOp) this.state = 'hold';
+                    }
+                    
+                    // Hold and move
+                    if (this.state === 'hold') {
+                        this.life++;
+                        if (this.life > this.maxLife) this.state = 'out';
+                    }
+
+                    // Faster Fade out
+                    if (this.state === 'out') {
+                        this.opacity -= 0.04;
+                        if (this.opacity <= 0) this.reset();
+                    }
+
+                    // Movement (subtle float up)
+                    this.y -= this.speed;
+                    if (this.y < 0) this.reset();
+                }
+            }
+
+            // More particles for higher density
+            for (let i = 0; i < 10000; i++) {
+                particles.push(new Particle());
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                // Check theme once per frame
+                const isDark = document.documentElement.classList.contains('dark');
+                
+                // Color constants
+                const colorNormal = isDark ? '#ffffff' : '#000000';
+                const colorHighlight = '#0091ff'; // Radix Blue 9
+
+                // Pass 1: Update all particles and draw normal ones
+                ctx.fillStyle = colorNormal;
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.update();
+                    if (!p.highlight) {
+                        ctx.globalAlpha = p.opacity;
+                        ctx.fillRect(p.x, p.y, p.size, p.size);
+                    }
+                }
+
+                // Pass 2: Draw highlighted particles
+                ctx.fillStyle = colorHighlight;
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    if (p.highlight) {
+                        ctx.globalAlpha = p.opacity;
+                        ctx.fillRect(p.x, p.y, p.size, p.size);
+                    }
+                }
+                
+                requestAnimationFrame(animate);
+            }
+            animate();
+
+            // Number Counter Simulation
+            const counter = document.getElementById('email-counter');
+            let baseValue = 360.0;
+            
+            setInterval(() => {
+                // Add random small increment
+                baseValue += Math.random() * 0.0001;
+                counter.innerText = baseValue.toFixed(4) + 'B';
+            }, 100);
+        });
+    </script>
+</head>
+<body class="flex flex-col min-h-screen border-x border-black max-w-[1600px] mx-auto selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black">
+
+    <nav class="sticky top-0 bg-white/90 backdrop-blur-md z-50 border-b-black flex flex-wrap justify-between items-stretch dark:bg-grayDark-1/90">
+        <div class="p-4 md:p-6 border-b-black md:border-b-0 md:border-r-black flex flex-col justify-center">
+            <div class="flex items-center gap-3">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-gray-12 dark:text-grayDark-12">
+                    <path d="M31 16.0093L25.9848 21.0271L19.526 14.565V27.4901L15.9904 31L12.4546 27.4901V7.08623L12.4543 7.08571V4.54777L15.7394 1.25875L15.9904 1.00104L15.9938 1.00441L15.9984 1L31 16.0093Z" fill="currentColor"/>
+                    <path d="M11.0006 16.0078L6.00017 21.0108L1 16.0078L6.00043 11.0048L11.0006 16.0078Z" fill="currentColor"/>
+                </svg>            </div>
+        </div>
+        
+        <div class="flex-grow flex items-center justify-end p-4 md:p-6 gap-6 font-mono text-xs font-medium uppercase tracking-wide">
+            <button id="theme-toggle" class="hover:text-gray-11 dark:hover:text-grayDark-11 transition-colors" aria-label="Toggle Dark Mode">
+                <!-- Sun Icon -->
+                <svg id="theme-toggle-light-icon" class="hidden w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path>
+                </svg>
+                <!-- Moon Icon -->
+                <svg id="theme-toggle-dark-icon" class="hidden w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                </svg>
+            </button>
+            <!-- <a href="#thesis" class="hover:underline underline-offset-4 decoration-1">Thesis</a>
+            <a href="#platform" class="hover:underline underline-offset-4 decoration-1">Platform</a> -->
+            <a href="#careers" class="bg-black text-white px-4 py-2 hover:bg-gray-11 transition-colors">Apply</a>
+        </div>
+    </nav>
+
+    <header id="thesis" class="grid grid-cols-12 min-h-[80vh] border-b-black">
+        <div class="col-span-12 lg:col-span-8 border-b-black lg:border-b-0 lg:border-r-black p-6 md:p-12 flex flex-col justify-between relative">
+            <div class="font-mono text-xs uppercase tracking-[0.2em] mb-12">
+                Out of inbox. Into motion.
+            </div>
+            
+            <div class="max-w-4xl z-10">
+                <h2 class="text-huge font-light mb-10">
+                    Run your enterprise<br>
+                    from the inbox.
+                </h2>
+                
+                <div class="max-w-2xl space-y-6 text-lg md:text-xl font-light leading-relaxed">
+                    <p>
+                        Transform communication into an operational system of record.
+                    <!-- </p>
+                    <br class="text-gray-11">No new app for the org to learn.<br>
+                    No behavior tax.<br>
+                    Just measurable execution.</br>
+                    </p> -->
+                </div>
+            </div>
+
+            <div class="mt-16 flex flex-col gap-4 font-mono text-xs">
+                <span>BACKED BY</span>
+                <svg class="h-6 w-auto text-gray-12 dark:text-grayDark-12 self-start" fill="none" viewBox="0 0 73 29" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M13.2169 13.7741C16.2329 12.7751 18.1155 10.2585 18.1155 7.16564C18.1155 3.70774 15.4837 0.000100815 9.72054 0.000100815C5.57106 -0.0191097 1.38316 2.43984 1.34474 7.12721C1.34474 9.95117 3.03527 12.4293 5.74395 13.582L6.24343 13.6972C2.43974 14.6962 0 17.5778 0 21.0164C0 24.7625 3.03527 28.7967 9.70133 28.7967C16.3866 28.7967 19.4411 24.7625 19.4411 21.0357C19.4411 17.5201 17.1166 14.8114 13.2169 13.7741ZM16.9437 7.12721C16.9437 10.1817 14.6961 13.2746 9.70133 13.2746C6.20501 13.2746 2.45895 11.3727 2.45895 7.18485C2.45895 3.01616 6.20501 1.13352 9.70133 1.13352C13.1976 1.0951 16.9437 2.97774 16.9437 7.12721ZM9.70133 14.3696C15.599 14.3696 18.2884 17.8467 18.2884 21.0549C18.2884 25.5886 13.8316 27.6633 9.70133 27.6633C3.80369 27.6633 1.11421 24.2438 1.11421 21.0549C1.11421 17.8467 3.80369 14.3696 9.70133 14.3696ZM33.7717 26.357L44.3951 1.34484H45.5862L34.1367 28.182H33.3683L21.938 1.34484H23.1675L33.7717 26.357ZM61.2431 28.6431C66.8718 28.6431 71.1557 25.4157 72.9615 22.342H71.732C70.9828 23.3794 67.5441 27.6633 61.2623 27.6633C54.1544 27.6633 48.4296 22.1883 48.4296 14.7538C48.4296 7.31936 54.1544 1.84435 61.2623 1.84435C67.1983 1.88277 70.7139 5.89778 71.732 7.31936H72.9999C71.0405 4.26488 66.9678 0.903034 61.2431 0.864613C53.5589 0.864613 47.3154 6.70462 47.3154 14.7538C47.3154 22.8031 53.5589 28.6431 61.2431 28.6431Z" fill="currentColor" fill-rule="evenodd"></path>
+                </svg>
+            </div>
+        </div>
+
+        <div class="col-span-12 lg:col-span-4 flex flex-col">
+            
+            <div class="border-b-black p-8 flex-grow bg-off-white flex flex-col justify-between relative overflow-hidden group">
+                <!-- Background Animation Container -->
+                <canvas id="email-volume-canvas" class="absolute inset-0 w-full h-full opacity-30 pointer-events-none"></canvas>
+
+                <div class="flex justify-between items-start z-10 relative">
+                    <span class="font-mono text-xs uppercase tracking-widest">Global Email Volume</span>
+                    <div class="flex items-center gap-2">
+                         <span class="relative flex h-2 w-2">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-11 opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-2 w-2 bg-red-11"></span>
+                        </span>
+                        <span class="font-mono text-xs text-red-11">LIVE EST.</span>
+                    </div>
+                </div>
+                
+                <div class="z-10 relative">
+                    <div class="text-6xl md:text-7xl font-light tracking-tighter tabular-nums" id="email-counter">360.0B</div>
+                    <div class="text-xs font-mono mt-2 text-gray-10 uppercase flex items-center gap-2">
+                        Emails Per Day (2025)
+                        <span class="text-[12px] text-grass-9 dark:text-grassDark-11">▲ +4.2% YoY</span>
+                    </div>
+                </div>
+
+                <!-- <div class="z-10 relative border-t border-gray-6 pt-4 mt-6">
+                    <p class="text-sm leading-snug text-gray-11">
+                        The most important workflows still live in email—untracked and unaudited.
+                    </p>
+                </div> -->
+            </div>
+
+            <a href="mailto:early@thorin.com" class="bg-blue-9 text-white p-8 h-[300px] flex flex-col justify-between hover:bg-blue-10 transition-colors cursor-pointer group relative overflow-hidden">
+                <div class="border-b border-white/40 pb-2 flex justify-between items-center z-10">
+                    <span class="font-mono text-sm">REQUEST PILOT</span>
+                    <span class="font-mono text-[10px] border border-white/40 px-1 rounded">ALPHA</span>
+                </div>
+                
+                <div class="z-10">
+                    <p class="text-3xl font-light leading-tight">
+                        Contact our<br>deployment team.
+                    </p>
+                </div>
+
+                <div class="text-right z-10">
+                    <span class="text-5xl font-light group-hover:translate-x-2 transition-transform inline-block">↳</span>
+                </div>
+                
+                <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-white/10 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            </a>
+        </div>
+    </header>
+
+    <section class="grid grid-cols-12 border-b-black">
+        <div class="col-span-12 md:col-span-4 border-r-black border-b-black md:border-b-0 p-8 bg-off-white">
+            <h3 class="font-mono text-xs uppercase mb-4">The Friction</h3>
+            <p class="text-2xl font-medium leading-none">Invisible work,<br>accountable results.</p>
+        </div>
+        <div class="col-span-12 md:col-span-7 p-8 md:p-24">
+            <p class="text-2xl md:text-4xl font-light leading-tight">
+                Vertical SaaS promised automation but extracted a price: <span class="bg-black text-white px-2">structured data entry.</span>
+                <br><br>
+                <span class="text-gray-10">
+                    Because of this adoption tax, processes leak back into email threads. Leaders are left with no single source of truth and no audit trails.
+                </span>
+            </p>
+        </div>
+    </section>
+
+    <section id="platform" class="grid grid-cols-1 md:grid-cols-3 border-b-black">
+        
+        <div class="group border-b-black md:border-b-0 md:border-r-black p-8 min-h-[500px] flex flex-col justify-between hover-invert cursor-crosshair">
+            <div class="w-full border-b border-black border-current pb-4 mb-4 flex justify-between items-start">
+                <span class="font-mono text-sm">01</span>
+                <span class="font-mono text-xs uppercase">Analysis Engine</span>
+            </div>
+            
+            <div class="flex-grow">
+                <h3 class="text-4xl font-light mb-6">Automation</h3>
+                <p class="text-base leading-relaxed opacity-90">
+                    Detect intents and required actions in any thread. Assign owners, set SLAs, and auto-nudge without forcing users into a new app.
+                </p>
+            </div>
+            
+            <div class="mt-8 font-mono text-xs uppercase opacity-60 group-hover:opacity-100 transition-opacity">
+                Ref: LLM Extraction<br>
+                Status: Production Grade
+            </div>
+        </div>
+
+        <div class="group border-b-black md:border-b-0 md:border-r-black p-8 min-h-[500px] flex flex-col justify-between hover-invert cursor-crosshair">
+            <div class="w-full border-b border-black border-current pb-4 mb-4 flex justify-between items-start">
+                <span class="font-mono text-sm">02</span>
+                <span class="font-mono text-xs uppercase">Visibility Layer</span>
+            </div>
+            
+            <div class="flex-grow">
+                <h3 class="text-4xl font-light mb-6">Reporting</h3>
+                <p class="text-base leading-relaxed opacity-90">
+                    Real-time dashboards for cycle time, time-to-first-response, and backlog aging. Spot bottlenecks by team instantly.
+                </p>
+            </div>
+            
+            <div class="mt-8 font-mono text-xs uppercase opacity-60 group-hover:opacity-100 transition-opacity">
+                Ref: SLA Tracking<br>
+                Status: Real-time
+            </div>
+        </div>
+
+        <div class="group p-8 min-h-[500px] flex flex-col justify-between hover-invert cursor-crosshair">
+            <div class="w-full border-b border-black border-current pb-4 mb-4 flex justify-between items-start">
+                <span class="font-mono text-sm">03</span>
+                <span class="font-mono text-xs uppercase">Governance</span>
+            </div>
+            
+            <div class="flex-grow">
+                <h3 class="text-4xl font-light mb-6">Accountability</h3>
+                <p class="text-base leading-relaxed opacity-90">
+                    Every commitment in email becomes a tracked work item with owner, due date, and audit log. No new tool for frontline staff.
+                </p>
+            </div>
+            
+            <div class="mt-8 font-mono text-xs uppercase opacity-60 group-hover:opacity-100 transition-opacity">
+                Ref: Audit Trails<br>
+                Status: Immutable
+            </div>
+        </div>
+    </section>
+
+    <section class="border-b-black bg-off-white dark:bg-grayDark-2">
+        <div class="p-4 border-b-black flex justify-between items-center bg-white dark:bg-grayDark-1">
+            <span class="font-mono text-xs uppercase tracking-widest">Enterprise Use Cases</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-black border-b-black">
+            <!-- Vendor Onboarding -->
+            <div class="p-8 bg-white dark:bg-grayDark-1 flex flex-col justify-between min-h-[320px] group hover:bg-off-white dark:hover:bg-grayDark-3 transition-colors">
+                <div class="mb-6">
+                    <svg class="w-8 h-8 mb-6 text-gray-12 dark:text-grayDark-12" viewBox="0 0 32 32" fill="currentColor">
+                        <path d="M22,26H10a2.0023,2.0023,0,0,1-2-2V16a2.0023,2.0023,0,0,1,2-2H22a2.0023,2.0023,0,0,1,2,2v8A2.0023,2.0023,0,0,1,22,26Zm-12-8v8H22V18Z"/>
+                        <path d="M28,8V2H4V8H2v2H28V8ZM6,4H26V8H6Z"/>
+                        <rect x="15" y="11" width="2" height="6"/>
+                    </svg>
+                    <h4 class="font-regular text-xl mb-3">Vendor activation</h4>
+                    <p class="text-sm text-gray-11 dark:text-grayDark-11 leading-relaxed">Detect new vendor requests, checklist approvals, and collect artifacts automatically.</p>
+                </div>
+                <div class="font-mono text-[10px] border border-black dark:border-grayDark-12 inline-block px-2 py-1 self-start group-hover:bg-black group-hover:text-white dark:group-hover:bg-grayDark-12 dark:group-hover:text-grayDark-1 transition-colors">ERP SYNC</div>
+            </div>
+
+            <!-- Recruiting Loops -->
+            <div class="p-8 bg-white dark:bg-grayDark-1 flex flex-col justify-between min-h-[320px] group hover:bg-off-white dark:hover:bg-grayDark-3 transition-colors">
+                <div class="mb-6">
+                    <svg class="w-8 h-8 mb-6 text-gray-12 dark:text-grayDark-12" viewBox="0 0 32 32" fill="currentColor">
+                        <path d="M16,4a5,5,0,1,1-5,5A5,5,0,0,1,16,4m0-2a7,7,0,1,0,7,7A7,7,0,0,0,16,2Z"/>
+                        <path d="M26,30H24V25a5,5,0,0,0-5-5H13a5,5,0,0,0-5,5v5H6V25a7,7,0,0,1,7-7h6a7,7,0,0,1,7,7Z"/>
+                    </svg>
+                    <h4 class="font-regular text-xl mb-3">Recruiting</h4>
+                    <p class="text-sm text-gray-11 dark:text-grayDark-11 leading-relaxed">Track candidate progress from hiring-manager threads. Enforce feedback SLAs.</p>
+                </div>
+                <div class="font-mono text-[10px] border border-black dark:border-grayDark-12 inline-block px-2 py-1 self-start group-hover:bg-black group-hover:text-white dark:group-hover:bg-grayDark-12 dark:group-hover:text-grayDark-1 transition-colors">ATS INTEGRATION</div>
+            </div>
+
+            <!-- Lead Response -->
+            <div class="p-8 bg-white dark:bg-grayDark-1 flex flex-col justify-between min-h-[320px] group hover:bg-off-white dark:hover:bg-grayDark-3 transition-colors">
+                <div class="mb-6">
+                    <svg class="w-8 h-8 mb-6 text-gray-12 dark:text-grayDark-12" viewBox="0 0 32 32" fill="currentColor">
+                        <path d="M26,20H20V16H18V28h2V22h6v6h2V22A2.0027,2.0027,0,0,0,26,20Z"/>
+                        <path d="M14,14H8V10H6v8H8v6h6V18h2V14A2.0023,2.0023,0,0,0,14,14Z"/>
+                        <path d="M20,6H14V2H12V12h2V8h6v4h2V6A2.0023,2.0023,0,0,0,20,6Z"/>
+                    </svg>
+                    <h4 class="font-regular text-xl mb-3">Lead generation</h4>
+                    <p class="text-sm text-gray-11 dark:text-grayDark-11 leading-relaxed">Identify inbound asks in shared inboxes. Track time-to-first-response accurately.</p>
+                </div>
+                <div class="font-mono text-[10px] border border-black dark:border-grayDark-12 inline-block px-2 py-1 self-start group-hover:bg-black group-hover:text-white dark:group-hover:bg-grayDark-12 dark:group-hover:text-grayDark-1 transition-colors">CRM HYGIENE</div>
+            </div>
+
+            <!-- Legal Approvals -->
+            <div class="p-8 bg-white dark:bg-grayDark-1 flex flex-col justify-between min-h-[320px] group hover:bg-off-white dark:hover:bg-grayDark-3 transition-colors">
+                <div class="mb-6">
+                    <svg class="w-8 h-8 mb-6 text-gray-12 dark:text-grayDark-12" viewBox="0 0 32 32" fill="currentColor">
+                        <path d="M22,20a6.0066,6.0066,0,0,0-6-6H12a2.0023,2.0023,0,0,0-2,2v3H24V17h2v6H24V21H12v3H10V16h6a4.0045,4.0045,0,0,1,4,4v3H10v2H22Z"/>
+                        <rect x="4" y="2" width="24" height="2"/>
+                        <path d="M4,30H2V6H4ZM30,6H28V30h2Z"/>
+                    </svg>
+                    <h4 class="font-regular text-xl mb-3">Legal approval</h4>
+                    <p class="text-sm text-gray-11 dark:text-grayDark-11 leading-relaxed">Instrument contract reviews and approvals with clear owners and timestamps.</p>
+                </div>
+                <div class="font-mono text-[10px] border border-black dark:border-grayDark-12 inline-block px-2 py-1 self-start group-hover:bg-black group-hover:text-white dark:group-hover:bg-grayDark-12 dark:group-hover:text-grayDark-1 transition-colors">AUDIT READY</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="careers" class="grid grid-cols-12 min-h-[600px] bg-black dark:bg-grayDark-1 text-white dark:text-grayDark-12">
+        <div class="col-span-12 lg:col-span-4 border-r border-white/20 dark:border-grayDark-6 p-10 flex flex-col justify-between">
+            <div>
+                <h2 class="text-5xl font-light mb-8 tracking-tight">Join the<br>technical team.</h2>
+                <p class="text-sm text-gray-7 dark:text-grayDark-11 max-w-sm">
+                    We're building a generational applied AI company for the enterprise. Our approach is to ingest every piece of unstructured information, build real-time understanding of business context, then drive action by direct automation and by surfacing the right information to people at the right moment.
+                    <br><br>
+                    We have a rare combination of advantages. Our founding team includes the co-founder of Palantir, the executive who scaled a workflow automation platform from zero to thousands of customers, and the engineering leader behind Atlassian's productivity suite. Our team comes from Palantir, Ramp, and other top companies, and we're advised by former research leadership at OpenAI.
+                    <br><br>
+                    We're building a team of exceptional people who want to apply AI to every business problem—people who are customer-obsessed, platform-minded, and eager to ship the frontier of applied AI.
+                </p>
+            </div>
+            
+            <div class="mt-12 space-y-4 font-mono text-xs">
+                <div class="flex justify-between border-b border-gray-7/30 dark:border-grayDark-6 pb-2">
+                    <span class="text-gray-9 dark:text-grayDark-11">LOCATION</span>
+                    <span>SAN FRANCISCO, CALIFORNIA, U.S.A.</span>
+                </div>
+                <div class="flex justify-between border-b border-gray-7/30 dark:border-grayDark-6 pb-2">
+                    <span class="text-gray-9 dark:text-grayDark-11">STATUS</span>
+                    <span>HIRING NOW</span>
+                </div>
+                <div class="flex justify-between border-b border-gray-7/30 dark:border-grayDark-6 pb-2">
+                    <span class="text-gray-9 dark:text-grayDark-11">APPLY</span>
+                    <a href="mailto:careers@thorin.com" class="underline decoration-1 underline-offset-4 hover:text-gray-7 transition-colors">CAREERS@THORIN.COM</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-span-12 lg:col-span-8 flex flex-col">
+            <a href="#" class="block border-b border-white/20 dark:border-grayDark-6 group p-8 flex flex-col md:flex-row items-start md:items-center justify-between hover:bg-white hover:text-black dark:hover:bg-grayDark-12 dark:hover:text-grayDark-1 transition-colors">
+                <div class="flex flex-col mb-4 md:mb-0">
+                    <span class="font-mono text-xs mb-2 opacity-50 group-hover:opacity-100 transition-opacity">ENG_005</span>
+                    <span class="text-2xl font-medium">Founding Engineer</span>
+                </div>
+                <div class="flex items-center gap-8">
+                    <span class="hidden md:block font-mono text-xs text-right opacity-60 group-hover:opacity-100 transition-opacity">
+                        LLM &<br>BACKEND
+                    </span>
+                    <span class="text-3xl font-light group-hover:translate-x-4 transition-transform">↳</span>
+                </div>
+            </a>
+            
+            <div class="p-16 flex flex-grow items-end justify-center bg-gray-12 dark:bg-grayDark-2">
+                 <p class="text-gray-9 dark:text-grayDark-11 font-mono text-xs text-center">
+                     Don't see your role? <a href="mailto:hello@thorin.com" class="underline decoration-1 underline-offset-4 text-white dark:text-grayDark-12 hover:text-gray-7 transition-colors">Email us</a>.
+                 </p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="p-10 md:p-16 bg-white dark:bg-grayDark-2 border-t border-black">
+        <div class="w-full">
+            <svg viewBox="0 0 558 77" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto text-black dark:text-grayDark-12">
+                <path d="M32.1061 75.3891V17.7515H0V0.876619H86.3468V17.7515H54.2407V75.3891H32.1061Z" fill="currentColor"/>
+                <path d="M96.2224 75.3891V0.876619H118.357V28.1613H167.667V0.876619H189.801V75.3891H167.667V46.5703H118.357V75.3891H96.2224Z" fill="currentColor"/>
+                <path d="M252.166 76.2657C237.118 76.2657 226.342 75.4621 219.841 73.855C213.339 72.1748 208.956 68.8875 206.692 63.9931C204.5 59.0256 203.404 50.7708 203.404 39.2286V37.0371C203.404 25.495 204.5 17.2401 206.692 12.2726C208.956 7.30514 213.339 4.01783 219.841 2.4107C226.342 0.803566 237.118 0 252.166 0H255.563C270.612 0 281.387 0.803566 287.888 2.4107C294.39 4.01783 298.736 7.30514 300.928 12.2726C303.193 17.2401 304.325 25.495 304.325 37.0371V39.2286C304.325 50.7708 303.193 59.0256 300.928 63.9931C298.736 68.9606 294.39 72.2479 287.888 73.855C281.387 75.4621 270.612 76.2657 255.563 76.2657H252.166ZM254.796 59.0621C263.927 59.0621 270.246 58.6603 273.753 57.8567C277.259 57.0532 279.487 55.373 280.437 52.8162C281.46 50.1863 281.971 45.4745 281.971 38.6807V37.4754C281.971 30.5355 281.46 25.7872 280.437 23.2304C279.487 20.6005 277.259 18.8838 273.753 18.0802C270.319 17.2767 264.001 16.8749 254.796 16.8749H252.933C243.729 16.8749 237.373 17.2767 233.867 18.0802C230.433 18.8838 228.205 20.6005 227.183 23.2304C226.233 25.7872 225.758 30.5355 225.758 37.4754V38.6807C225.758 45.4745 226.233 50.1863 227.183 52.8162C228.205 55.373 230.47 57.0532 233.976 57.8567C237.483 58.6603 243.802 59.0621 252.933 59.0621H254.796Z" fill="currentColor"/>
+                <path d="M317.945 0.876619H376.35C384.604 0.876619 390.887 1.57061 395.197 2.95858C399.58 4.34656 402.612 6.64768 404.292 9.86194C406.045 13.0762 406.922 17.6419 406.922 23.5591V26.1889C406.922 30.1337 406.483 33.421 405.607 36.0509C404.803 38.6077 403.452 40.6897 401.552 42.2968C399.653 43.9039 397.096 45.0727 393.882 45.8033V46.2416C397.608 46.826 400.347 47.6661 402.1 48.7618C403.927 49.8576 405.168 51.5378 405.826 53.8024C406.556 56.067 406.922 59.4639 406.922 63.9931V75.3891H385.006V69.3624C385.006 64.7601 384.495 61.4728 383.472 59.5004C382.522 57.528 380.514 56.2496 377.445 55.6652C374.377 55.0077 369.227 54.679 361.995 54.679H339.86V75.3891H317.945V0.876619ZM367.474 38.4616C372.734 38.4616 376.496 38.2424 378.76 37.8041C381.098 37.2928 382.632 36.3796 383.363 35.0647C384.166 33.6767 384.568 31.4852 384.568 28.4901V27.1751C384.568 24.18 384.166 22.025 383.363 20.7101C382.632 19.3952 381.098 18.5185 378.76 18.0802C376.496 17.5689 372.734 17.3132 367.474 17.3132H339.86V38.4616H367.474Z" fill="currentColor"/>
+                <path d="M421.423 75.3891V0.876619H443.667V75.3891H421.423Z" fill="currentColor"/>
+                <path d="M458.983 75.3891V0.876619H492.623L535.687 56.6514H536.125V0.876619H557.821V75.3891H524.729L481.117 19.6143H480.679V75.3891H458.983Z" fill="currentColor"/>
+            </svg>
+        </div>
+        
+        <!-- <div class="text-right font-mono text-[10px] text-gray-9">
+            © 2025 Thorin Systems Inc.<br>
+            Security: SOC 2 Type II (Roadmap)<br>
+            Made in Berkeley, CA
+        </div> -->
+    </footer>
+
+    <script>
+        var themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+        var themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+
+        // Change the icons inside the button based on previous settings
+        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            themeToggleLightIcon.classList.remove('hidden');
+        } else {
+            themeToggleDarkIcon.classList.remove('hidden');
+        }
+
+        var themeToggleBtn = document.getElementById('theme-toggle');
+
+        themeToggleBtn.addEventListener('click', function() {
+
+            // toggle icons inside button
+            themeToggleDarkIcon.classList.toggle('hidden');
+            themeToggleLightIcon.classList.toggle('hidden');
+
+            // if set via local storage previously
+            if (localStorage.getItem('color-theme')) {
+                if (localStorage.getItem('color-theme') === 'light') {
+                    document.documentElement.classList.add('dark');
+                    localStorage.setItem('color-theme', 'dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    localStorage.setItem('color-theme', 'light');
+                }
+
+            // if NOT set via local storage previously
+            } else {
+                if (document.documentElement.classList.contains('dark')) {
+                    document.documentElement.classList.remove('dark');
+                    localStorage.setItem('color-theme', 'light');
+                } else {
+                    document.documentElement.classList.add('dark');
+                    localStorage.setItem('color-theme', 'dark');
+                }
+            }
+            
+        });
+
+        // Listen for system changes
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+            if (!localStorage.getItem('color-theme')) {
+                if (e.matches) {
+                    document.documentElement.classList.add('dark');
+                    themeToggleDarkIcon.classList.add('hidden');
+                    themeToggleLightIcon.classList.remove('hidden');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    themeToggleDarkIcon.classList.remove('hidden');
+                    themeToggleLightIcon.classList.add('hidden');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
